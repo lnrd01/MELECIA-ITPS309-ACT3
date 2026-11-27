@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit profile | facebook{% endblock %}
+
+{% block content %}
+<main class="edit-wrap">
+    <form method="post" enctype="multipart/form-data" class="card edit-card">
+        {% csrf_token %}
+        <h1>Edit profile</h1>
+
+        <section class="edit-section">
+            <h2>Profile picture</h2>
+            <div class="preview-row">
+                {% if profile.profile_picture %}
+                    <img id="avatar-preview" src="{{ profile.profile_picture.url }}" class="avatar avatar--preview" alt="">
+                {% else %}
+                    <img id="avatar-preview" src="" class="avatar avatar--preview" alt="" hidden>
+                    <div id="avatar-placeholder" class="avatar avatar--preview avatar--initial">{{ profile.initial }}</div>
+                {% endif %}
+                <div>
+                    {{ form.profile_picture }}
+                    <p class="muted small">JPG, PNG or GIF. Max 5 MB.</p>
+                    {{ form.profile_picture.errors }}
+                </div>
+            </div>
+        </section>
+
+        <section class="edit-section">
+            <h2>Cover photo</h2>
+            <div id="cover-box" class="cover cover--preview"
+                 {% if profile.cover_photo %}style="background-image:url('{{ profile.cover_photo.url }}')"{% endif %}></div>
+            <img id="cover-preview" alt="" hidden>
+            {{ form.cover_photo }}
+            {{ form.cover_photo.errors }}
+        </section>
+
+        <section class="edit-section">
+            <h2>Details</h2>
+            <div class="grid">
+                {% for field in form %}
+                    {% if field.name != 'profile_picture' and field.name != 'cover_photo' %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </section>
+
+        <div class="edit-actions">
+            <a href="{% url 'profile' %}" class="btn btn--gray">Cancel</a>
+            <button type="submit" class="btn btn--primary">Save changes</button>
+        </div>
+    </form>
+</main>
+{% endblock %}

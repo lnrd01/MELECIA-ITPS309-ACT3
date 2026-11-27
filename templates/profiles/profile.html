@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="profile-header">
+    <div class="profile-header__inner">
+
+        <!-- Cover photo -->
+        <div class="cover" {% if profile.cover_photo %}style="background-image:url('{{ profile.cover_photo.url }}')"{% endif %}>
+            <form method="post" action="{% url 'update_photo' %}" enctype="multipart/form-data" class="auto-submit">
+                {% csrf_token %}
+                <label class="btn btn--light cover__edit">
+                    &#128247; Edit cover photo
+                    <input type="file" name="cover_photo" accept="image/*" hidden>
+                </label>
+            </form>
+        </div>
+
+        <!-- Avatar + name -->
+        <div class="identity">
+            <div class="avatar-wrap">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" alt="{{ profile.full_name }}" class="avatar">
+                {% else %}
+                    <div class="avatar avatar--initial">{{ profile.initial }}</div>
+                {% endif %}
+                <form method="post" action="{% url 'update_photo' %}" enctype="multipart/form-data" class="auto-submit">
+                    {% csrf_token %}
+                    <label class="avatar__camera" title="Update profile picture">
+                        &#128247;
+                        <input type="file" name="profile_picture" accept="image/*" hidden>
+                    </label>
+                </form>
+            </div>
+
+            <div class="identity__text">
+                <h1>{{ profile.full_name }}</h1>
+                <p class="muted">{{ profile.bio }}</p>
+            </div>
+
+            <div class="identity__actions">
+                <a href="{% url 'edit_profile' %}" class="btn btn--gray">&#9998; Edit profile</a>
+            </div>
+        </div>
+
+        <nav class="tabs">
+            <a class="tab tab--active">Posts</a>
+            <a class="tab">About</a>
+            <a class="tab">Friends</a>
+            <a class="tab">Photos</a>
+            <a class="tab">Videos</a>
+        </nav>
+    </div>
+</section>
+
+<main class="layout">
+    <!-- Left column: Intro -->
+    <aside class="card intro">
+        <h2>Intro</h2>
+        <ul class="intro__list">
+            {% if profile.work %}<li><span>&#128188;</span> Works at <strong>{{ profile.work }}</strong></li>{% endif %}
+            {% if profile.education %}<li><span>&#127891;</span> Studied at <strong>{{ profile.education }}</strong></li>{% endif %}
+            {% if profile.lives_in %}<li><span>&#127968;</span> Lives in <strong>{{ profile.lives_in }}</strong></li>{% endif %}
+            {% if profile.hometown %}<li><span>&#128205;</span> From <strong>{{ profile.hometown }}</strong></li>{% endif %}
+            {% if profile.relationship %}<li><span>&#10084;</span> <strong>{{ profile.relationship }}</strong></li>{% endif %}
+            <li><span>&#128339;</span> Joined {{ profile.created_at|date:"F Y" }}</li>
+        </ul>
+        <a href="{% url 'edit_profile' %}" class="btn btn--gray btn--block">Edit details</a>
+    </aside>
+
+    <!-- Right column: Posts -->
+    <section class="feed">
+        <form method="post" action="{% url 'create_post' %}" class="card composer">
+            {% csrf_token %}
+            <div class="composer__row">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" alt="" class="mini-avatar">
+                {% else %}
+                    <span class="mini-avatar mini-avatar--initial">{{ profile.initial }}</span>
+                {% endif %}
+                {{ post_form.content }}
+            </div>
+            <div class="composer__footer">
+                <button type="submit" class="btn btn--primary">Post</button>
+            </div>
+        </form>
+
+        {% for post in posts %}
+        <article class="card post">
+            <header class="post__head">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" alt="" class="mini-avatar">
+                {% else %}
+                    <span class="mini-avatar mini-avatar--initial">{{ profile.initial }}</span>
+                {% endif %}
+                <div>
+                    <strong>{{ profile.full_name }}</strong>
+                    <div class="muted small">{{ post.created_at|date:"M d, Y \a\t g:i A" }}</div>
+                </div>
+                <form method="post" action="{% url 'delete_post' post.pk %}" class="post__delete">
+                    {% csrf_token %}
+                    <button type="submit" title="Delete post" onclick="return confirm('Delete this post?')">&times;</button>
+                </form>
+            </header>
+            <p class="post__body">{{ post.content|linebreaksbr }}</p>
+            <footer class="post__actions">
+                <span>&#128077; Like</span><span>&#128172; Comment</span><span>&#8618; Share</span>
+            </footer>
+        </article>
+        {% empty %}
+        <div class="card empty">No posts yet. Share your first post above!</div>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

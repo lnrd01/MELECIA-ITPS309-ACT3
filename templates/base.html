@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ profile.full_name|default:"Profile" }} | facebook{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar__left">
+            <a href="{% url 'profile' %}" class="logo" aria-label="Home">f</a>
+            <input type="search" class="search" placeholder="Search Facebook">
+        </div>
+        <nav class="navbar__center">
+            <a class="nav-icon nav-icon--active" title="Home" aria-label="Home">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            </a>
+            <a class="nav-icon" title="Friends" aria-label="Friends">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-6 6.5-6s6.5 2.7 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2c2.5.3 4.5 2.4 4.5 5.3"/></svg>
+            </a>
+            <a class="nav-icon" title="Watch" aria-label="Watch">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>
+            </a>
+            <a class="nav-icon" title="Marketplace" aria-label="Marketplace">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/></svg>
+            </a>
+        </nav>
+        <div class="navbar__right">
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="" class="nav-avatar">
+            {% else %}
+                <span class="nav-avatar nav-avatar--initial">{{ profile.initial }}</span>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="toasts">
+        {% for message in messages %}
+            <div class="toast toast--{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

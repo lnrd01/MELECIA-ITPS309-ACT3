@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+
+# Django
+db.sqlite3
+staticfiles/
+.env
+
+# Uploaded media (keep the folder, ignore the pictures)
+media/*
+!media/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
